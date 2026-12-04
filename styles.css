@@ -16,11 +16,17 @@ h2 { font-size: 20px; font-weight: 650; }
 .page-header p, .optional, footer { color: #666168; font-size: 14px; }
 .monthly-total { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px; background: white; border: 1px solid #dcd9dd; border-radius: 16px; }
 .monthly-total h2 { font-size: 16px; font-weight: 500; }
-#month-label { margin-top: 6px; color: #666168; }
+#month-label, #budget-month-label { margin-top: 6px; color: #666168; }
 .totals { color: #7c203a; min-width: 0; display: grid; gap: 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
 #month-total-usd { font-size: .7em; }
-.entry-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
+.entry-section, .budget-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
 .entry-section h2 { margin-bottom: 22px; }
+#budget-fields { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 12px; margin: 16px 0 0; padding: 0; border: 0; }
+#budget-fields button { margin-top: 25px; }
+#budget-empty { margin-top: 16px; color: #666168; }
+#budget-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.budget-limit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #dcd9dd; overflow-wrap: anywhere; }
+.budget-limit strong { color: #7c203a; text-align: right; font-variant-numeric: tabular-nums; }
 .form-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
 .amount-fields { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px; }
 .field { min-width: 0; }
@@ -70,8 +76,10 @@ footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
   .page-header p { margin-top: 6px; }
   .monthly-total { padding: 22px; display: block; }
   .totals { text-align: left; margin-top: 16px; font-size: 34px; }
-  .entry-section, .history-section { padding: 20px; }
+  .entry-section, .budget-section, .history-section { padding: 20px; }
   .form-grid { grid-template-columns: 1fr; }
+  #budget-fields { grid-template-columns: 1fr; }
+  #budget-fields button { margin-top: 0; }
   .form-footer { align-items: start; flex-direction: column; gap: 10px; }
   .form-footer button { width: 100%; }
   .expense { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

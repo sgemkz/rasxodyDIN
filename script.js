@@ -4,6 +4,7 @@ const STORAGE_KEY = "rashody";
 const initialCategories = ["Еда", "Транспорт", "Дом"];
 const byId = (id) => document.getElementById(id);
 const expenseForm = byId("expense-form");
+const budgetForm = byId("budget-form");
 let data = { categories: [...initialCategories], expenses: [] };
 
 function localDate(date = new Date()) {
@@ -63,6 +64,22 @@ function save(next) {
   }
 }
 
+function budgetTotal(limits) {
+  return limits.reduce((sum, limit) => sum + limit.amount, 0);
+}
+
+function validBudgets(budgets, categories) {
+  return budgets && typeof budgets === "object" && !Array.isArray(budgets) &&
+    Object.entries(budgets).every(([month, limits]) =>
+      /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month.slice(0, 4) !== "0000" &&
+      Array.isArray(limits) &&
+      limits.every((limit) => limit && categories.includes(limit.category) &&
+        Number.isSafeInteger(limit.amount) && limit.amount > 0) &&
+      new Set(limits.map((limit) => limit.category)).size === limits.length &&
+      Number.isSafeInteger(budgetTotal(limits))
+    );
+}
+
 function load() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -78,11 +95,15 @@ function load() {
     }
     parsed.expenses = parsed.expenses.map((expense) => ({ ...expense, currency: expense.currency === undefined ? "KZT" : expense.currency }));
     if (!Object.values(totals(parsed.expenses)).every(Number.isSafeInteger)) throw new Error("Invalid saved total");
+    if (parsed.budgets !== undefined && !validBudgets(parsed.budgets, parsed.categories)) {
+      throw new Error("Invalid saved budgets");
+    }
     data = parsed;
   } catch {
     byId("storage-error").textContent = "Не удалось прочитать сохранённые данные. Они не изменены. Добавление недоступно: проверьте разрешение браузера на хранение данных или восстановите сохранённые записи.";
     byId("storage-error").hidden = false;
     expenseForm.querySelectorAll("input, select, textarea, button").forEach((field) => { field.disabled = true; });
+    byId("budget-fields").disabled = true;
   }
 }
 
@@ -91,9 +112,38 @@ function renderCategories(selected = byId("category").value) {
   byId("category").value = data.categories.includes(selected) ? selected : data.categories[0];
 }
 
+function renderBudget(now = new Date()) {
+  const month = localDate(now).slice(0, 7);
+  const limits = data.budgets?.[month] ?? [];
+  const limitedCategories = new Set(limits.map((limit) => limit.category));
+  const available = data.categories.filter((category) => !limitedCategories.has(category));
+  const select = byId("budget-category");
+  const selected = select.value;
+  select.replaceChildren(...available.map((category) => new Option(category, category)));
+  if (available.includes(selected)) select.value = selected;
+  budgetForm.dataset.month = month;
+  budgetForm.hidden = available.length === 0;
+  byId("budget-month-label").textContent = now.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  byId("budget-empty").hidden = limits.length > 0;
+  const list = byId("budget-list");
+  list.hidden = limits.length === 0;
+  list.replaceChildren(...limits.map((limit) => {
+    const item = document.createElement("li");
+    item.className = "budget-limit";
+    const category = document.createElement("span");
+    category.textContent = limit.category;
+    const amount = document.createElement("strong");
+    amount.textContent = money(limit.amount, "KZT");
+    item.append(category, amount);
+    return item;
+  }));
+}
+
 function render() {
-  const today = localDate();
-  byId("month-label").textContent = new Date().toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  const now = new Date();
+  const today = localDate(now);
+  byId("month-label").textContent = now.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  renderBudget(now);
   renderTotals("month", data.expenses.filter((expense) => expense.date.slice(0, 7) === today.slice(0, 7)));
 
   const from = byId("period-from").value;
@@ -137,6 +187,41 @@ function render() {
     return item;
   }));
 }
+
+budgetForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (byId("budget-fields").disabled) return;
+
+  const now = new Date();
+  const month = localDate(now).slice(0, 7);
+  if (budgetForm.dataset.month !== month) {
+    renderBudget(now);
+    fieldError("budget-amount", "Месяц изменился. Проверьте категорию и сохраните лимит снова.");
+    return;
+  }
+
+  const category = byId("budget-category").value;
+  const limits = data.budgets?.[month] ?? [];
+  if (!data.categories.includes(category) || limits.some((limit) => limit.category === category)) return;
+
+  const amountField = byId("budget-amount");
+  const amount = parseAmount(amountField.value, "KZT");
+  const message = amount === null
+    ? "Введите положительный лимит в целых тенге, например 15 000."
+    : !Number.isSafeInteger(budgetTotal(limits) + amount)
+      ? "Лимит слишком велик для точного расчёта бюджета." : "";
+  fieldError("budget-amount", message);
+  if (message) {
+    amountField.focus();
+    return;
+  }
+
+  const budgets = { ...data.budgets, [month]: [...limits, { category, amount }] };
+  if (!save({ ...data, budgets })) return;
+  amountField.value = "";
+  renderBudget(now);
+  (budgetForm.hidden ? byId("budget-list") : byId("budget-category")).focus();
+});
 
 expenseForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -184,6 +269,7 @@ byId("save-category").addEventListener("click", () => {
   const existing = data.categories.find((category) => category.toLocaleLowerCase("ru-RU") === name.toLocaleLowerCase("ru-RU"));
   if (!existing && !save({ ...data, categories: [...data.categories, name] })) return;
   renderCategories(existing || name);
+  renderBudget();
   fieldError("category", "");
   byId("new-category").value = "";
   byId("category-details").open = false;

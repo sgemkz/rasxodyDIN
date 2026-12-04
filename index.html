@@ -26,6 +26,29 @@
     </section>
 
     <p id="storage-error" class="error" role="alert" hidden></p>
+    <section class="budget-section" aria-labelledby="budget-heading">
+      <h2 id="budget-heading">Бюджет по категориям</h2>
+      <p id="budget-month-label"></p>
+      <form id="budget-form" novalidate>
+        <fieldset id="budget-fields">
+          <div class="field">
+            <label for="budget-category">Категория</label>
+            <select id="budget-category" required></select>
+          </div>
+          <div class="field">
+            <label for="budget-amount">Лимит, ₸</label>
+            <input id="budget-amount" type="text" inputmode="numeric" required aria-describedby="budget-amount-error">
+            <p id="budget-amount-error" class="error" role="alert" hidden></p>
+          </div>
+          <button type="submit">Сохранить лимит</button>
+        </fieldset>
+      </form>
+      <div aria-live="polite">
+        <p id="budget-empty">Пока нет лимитов</p>
+        <ul id="budget-list" aria-label="Лимиты" tabindex="-1" hidden></ul>
+      </div>
+    </section>
+
     <section class="entry-section" aria-labelledby="entry-heading">
       <h2 id="entry-heading">Добавить трату</h2>
       <form id="expense-form" novalidate>
