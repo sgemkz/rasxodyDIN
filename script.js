@@ -38,10 +38,20 @@ function totals(expenses) {
   }, { KZT: 0, USD: 0 });
 }
 
-function renderTotals(prefix, expenses) {
-  const sum = totals(expenses);
+function renderTotals(prefix, sum) {
   byId(`${prefix}-total`).textContent = money(sum.KZT, "KZT");
   byId(`${prefix}-total-usd`).textContent = money(sum.USD, "USD");
+}
+
+function renderMonthComparison(current, previous) {
+  for (const currency of Object.keys(current)) {
+    const suffix = currency.toLowerCase();
+    const difference = current[currency] - previous[currency];
+    byId(`previous-total-${suffix}`).textContent = money(previous[currency], currency);
+    byId(`month-change-${suffix}`).textContent = difference === 0
+      ? "Без изменений"
+      : `${difference > 0 ? "Больше" : "Меньше"} на ${money(Math.abs(difference), currency)}`;
+  }
 }
 
 function renderTopCategories(expenses) {
@@ -169,11 +179,17 @@ function renderBudget(now = new Date()) {
 function render() {
   const now = new Date();
   const month = localDate(now).slice(0, 7);
+  const previousDate = new Date(now);
+  previousDate.setDate(0);
+  const previousMonth = localDate(previousDate).slice(0, 7);
   const monthExpenses = data.expenses.filter((expense) => expense.date.slice(0, 7) === month);
+  const previousExpenses = data.expenses.filter((expense) => expense.date.slice(0, 7) === previousMonth);
+  const monthTotals = totals(monthExpenses);
   byId("month-label").textContent = now.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   renderBudget(now);
-  renderTotals("month", monthExpenses);
+  renderTotals("month", monthTotals);
   renderTopCategories(monthExpenses);
+  renderMonthComparison(monthTotals, totals(previousExpenses));
 
   const from = byId("period-from").value;
   const to = byId("period-to").value;
@@ -190,7 +206,7 @@ function render() {
   const expenses = data.expenses.filter((expense) => invalidPeriod ||
     ((!from || expense.date >= from) && (!to || expense.date <= to)))
     .sort((a, b) => b.date.localeCompare(a.date));
-  renderTotals("period", expenses);
+  renderTotals("period", totals(expenses));
   byId("empty-state").hidden = expenses.length > 0;
   byId("empty-state").textContent = data.expenses.length ? "За этот период трат нет" : "Пока нет трат";
   byId("expense-list").replaceChildren(...expenses.map((expense) => {
