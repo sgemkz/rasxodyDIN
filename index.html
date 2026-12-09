@@ -15,13 +15,27 @@
     </header>
 
     <section class="monthly-total" aria-labelledby="monthly-heading">
-      <div>
-        <h2 id="monthly-heading">Отчёт за месяц</h2>
-        <p id="month-label"></p>
+      <div class="month-summary">
+        <div>
+          <h2 id="monthly-heading">Отчёт за месяц</h2>
+          <p id="month-label"></p>
+        </div>
+        <div class="totals" aria-live="polite">
+          <output id="month-total">0 ₸</output>
+          <output id="month-total-usd">0,00 $</output>
+        </div>
       </div>
-      <div class="totals" aria-live="polite">
-        <output id="month-total">0 ₸</output>
-        <output id="month-total-usd">0,00 $</output>
+      <p id="month-empty">Пока нет трат за месяц</p>
+      <div id="month-categories" class="month-categories" hidden>
+        <h3>Топ категорий</h3>
+        <section id="month-categories-kzt" aria-labelledby="month-categories-kzt-heading" hidden>
+          <h4 id="month-categories-kzt-heading">Тенге</h4>
+          <ul></ul>
+        </section>
+        <section id="month-categories-usd" aria-labelledby="month-categories-usd-heading" hidden>
+          <h4 id="month-categories-usd-heading">Доллары</h4>
+          <ul></ul>
+        </section>
       </div>
     </section>
 

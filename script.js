@@ -44,6 +44,33 @@ function renderTotals(prefix, expenses) {
   byId(`${prefix}-total-usd`).textContent = money(sum.USD, "USD");
 }
 
+function renderTopCategories(expenses) {
+  const sums = { KZT: new Map(), USD: new Map() };
+  for (const { category, currency, amount } of expenses) {
+    const categories = sums[currency];
+    categories.set(category, (categories.get(category) ?? 0) + amount);
+  }
+
+  byId("month-empty").hidden = expenses.length > 0;
+  byId("month-categories").hidden = expenses.length === 0;
+  for (const [currency, categories] of Object.entries(sums)) {
+    const section = byId(`month-categories-${currency.toLowerCase()}`);
+    section.hidden = categories.size === 0;
+    const top = [...categories]
+      .sort(([nameA, amountA], [nameB, amountB]) => amountB - amountA || nameA.localeCompare(nameB, "ru-RU"))
+      .slice(0, 3);
+    section.querySelector("ul").replaceChildren(...top.map(([name, amount]) => {
+      const item = document.createElement("li");
+      const category = document.createElement("span");
+      category.textContent = name;
+      const total = document.createElement("strong");
+      total.textContent = money(amount, currency);
+      item.append(category, total);
+      return item;
+    }));
+  }
+}
+
 function fieldError(id, message) {
   const field = byId(id);
   field.setAttribute("aria-invalid", String(Boolean(message)));
@@ -141,10 +168,12 @@ function renderBudget(now = new Date()) {
 
 function render() {
   const now = new Date();
-  const today = localDate(now);
+  const month = localDate(now).slice(0, 7);
+  const monthExpenses = data.expenses.filter((expense) => expense.date.slice(0, 7) === month);
   byId("month-label").textContent = now.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   renderBudget(now);
-  renderTotals("month", data.expenses.filter((expense) => expense.date.slice(0, 7) === today.slice(0, 7)));
+  renderTotals("month", monthExpenses);
+  renderTopCategories(monthExpenses);
 
   const from = byId("period-from").value;
   const to = byId("period-to").value;
