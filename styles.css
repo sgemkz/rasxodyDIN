@@ -76,6 +76,15 @@ summary { color: #7c203a; cursor: pointer; min-height: 44px; padding: 12px 0; wi
 .expense-date { color: #666168; font-size: 14px; }
 .expense-comment { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
+.about-section { margin-top: 24px; padding: 28px; background: white; border: 1px solid #dcd9dd; border-radius: 12px; line-height: 1.6; }
+.about-section h2 { margin-bottom: 12px; }
+.about-section ul { margin: 16px 0; padding-left: 24px; }
+.about-section li + li { margin-top: 6px; }
+.project-link { display: inline-flex; align-items: center; min-height: 44px; color: #7c203a; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.project-link:hover { color: #60172c; }
+.about-section figure { margin: 20px 0 0; }
+.about-section img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.about-section figcaption { margin-top: 10px; color: #666168; font-size: 14px; }
 [hidden] { display: none !important; }
 
 @media (max-width: 600px) {
@@ -86,7 +95,7 @@ footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
   .monthly-total { padding: 22px; }
   .month-summary { display: block; }
   .totals { text-align: left; margin-top: 16px; font-size: 34px; }
-  .entry-section, .budget-section, .history-section { padding: 20px; }
+  .entry-section, .budget-section, .history-section, .about-section { padding: 20px; }
   .form-grid { grid-template-columns: 1fr; }
   #budget-fields { grid-template-columns: 1fr; }
   #budget-fields button { margin-top: 0; }
